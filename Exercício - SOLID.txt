@@ -1,0 +1,140 @@
+PublicavelInterface.java (A Interface de Estratégia)
+Java
+public interface PublicavelInterface {
+    void publicar(String titulo);
+}
+EstrategiaPublicacaoLivro.java (Estratégia Concreta)
+Java
+public class EstrategiaPublicacaoLivro implements PublicavelInterface {
+    @Override
+    public void publicar(String titulo) {
+        // Lógica específica para o lançamento e registro físico/digital de um Livro
+        System.out.println("Sua estratégia de Livro foi executada: O livro '" + titulo + "' foi catalogado no acervo físico e digital.");
+    }
+}
+EstrategiaPublicacaoArtigo.java (Estratégia Concreta)
+Java
+public class EstrategiaPublicacaoArtigo implements PublicavelInterface {
+    @Override
+    public void publicar(String titulo) {
+        // Lógica específica para publicação rápida e indexação de Artigo acadêmico/técnico
+        System.out.println("Sua estratégia de Artigo foi executada: O artigo '" + titulo + "' foi publicado no blog técnico da plataforma.");
+    }
+}
+🧑‍💻 2. Modificação na Classe do Contexto (Autor ou UsuarioDecorator)
+Para aplicar o Strategy, a classe que executa a ação precisa ter uma referência para a interface PublicavelInterface e permitir que ela seja alterada a qualquer momento (em tempo de execução).
+
+Vamos ajustar a nossa classe Autor para atuar como o Contexto do Strategy.
+
+Autor.java (Atualizada com Strategy)
+Java
+public class Autor {
+    private String nome;
+    private String nacionalidade;
+    private boolean isUsuario;
+    
+    // Referência para a Estratégia Atual
+    private PublicavelInterface estrategiaPublicacao;
+
+    public Autor(String nome, String nacionalidade, boolean isUsuario) {
+        this.nome = nome;
+        this.nacionalidade = nacionalidade;
+        this.isUsuario = isUsuario;
+    }
+
+    // Método para definir/alterar a estratégia em tempo de execução
+    public void setEstrategiaPublicacao(PublicavelInterface estrategiaPublicacao) {
+        this.estrategiaPublicacao = estrategiaPublicacao;
+    }
+
+    // Método que executa a estratégia definida
+    public void publicar(String titulo) {
+        if (this.estrategiaPublicacao == null) {
+            throw new IllegalStateException("Nenhuma estratégia de publicação foi definida para este autor!");
+        }
+        this.estrategiaPublicacao.publicar(titulo);
+    }
+
+    // Getters e Setters tradicionais...
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+    public String getNacionalidade() { return nacionalidade; }
+    public void setNacionalidade(String nacionalidade) { this.nacionalidade = nacionalidade; }
+    public boolean isUsuario() { return isUsuario; }
+    public void setUsuario(boolean usuario) { isUsuario = usuario; }
+}
+🧪 3. Classe de Testes para Validar a Lógica
+Para garantir que o comportamento mude dinamicamente conforme alteramos a estratégia do Autor, vamos criar o arquivo de teste unitário.
+
+EstrategiaPublicacaoTest.java (JUnit 5)
+Java
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class EstrategiaPublicacaoTest {
+
+    @Test
+    public void testPublicacaoUsandoEstrategiaLivro() {
+        Autor autor = new Autor("Jess", "Brasileira", false);
+        
+        // Definindo a estratégia de Livro
+        autor.setEstrategiaPublicacao(new EstrategiaPublicacaoLivro());
+        
+        // Garantindo que não jogue exceção ao publicar
+        assertDoesNotThrow(() -> autor.publicar("Desenvolvimento de Software Moderno"));
+    }
+
+    @Test
+    public void testPublicacaoUsandoEstrategiaArtigo() {
+        Autor autor = new Autor("Gabriel", "Brasileiro", true);
+        
+        // Definindo a estratégia de Artigo
+        autor.setEstrategiaPublicacao(new EstrategiaPublicacaoArtigo());
+        
+        assertDoesNotThrow(() -> autor.publicar("Entendendo Compiladores"));
+    }
+
+    @Test
+    public void testTrocaDinamicaDeEstrategia() {
+        Autor autor = new Autor("Alan Turing", "Inglês", false);
+
+        // 1. Define estratégia Livro
+        autor.setEstrategiaPublicacao(new EstrategiaPublicacaoLivro());
+        assertDoesNotThrow(() -> autor.publicar("Computabilidade e Decidibilidade"));
+
+        // 2. Altera dinamicamente para estratégia de Artigo no mesmo objeto
+        autor.setEstrategiaPublicacao(new EstrategiaPublicacaoArtigo());
+        assertDoesNotThrow(() -> autor.publicar("On Computable Numbers"));
+    }
+
+    @Test
+    public void testErroQuandoNaoHaEstrategiaDefinida() {
+        Autor autor = new Autor("Autor Sem Estrategia", "Desconhecida", false);
+        
+        // Deve estourar uma exceção se tentar publicar sem definir a estratégia antes
+        Exception exception = assertThrows(IllegalStateException.class, () -> {
+            autor.publicar("Meu Rascunho");
+        });
+
+        assertEquals("Nenhuma estratégia de publicação foi definida para este autor!", exception.getMessage());
+    }
+}
+🚀 O que muda na sua Main.java para testar isso rodando?
+Se quiser ver o resultado impresso no console diretamente ao rodar a aplicação, você pode atualizar sua classe Main assim:
+
+Java
+public class Main {
+    public static void main(String[] args) {
+        Autor autor = new Autor("Gabriel", "Brasileiro", true);
+
+        System.out.println("--- Executando Padrão Strategy ---");
+
+        // 1. Queremos publicar um Artigo acadêmico rápido
+        autor.setEstrategiaPublicacao(new EstrategiaPublicacaoArtigo());
+        autor.publicar("Entendendo Compiladores");
+
+        // 2. O mesmo autor agora resolveu escrever e publicar um Livro completo
+        autor.setEstrategiaPublicacao(new EstrategiaPublicacaoLivro());
+        autor.publicar("Java Basico ao Avançado");
+    }
+}
